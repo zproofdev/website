@@ -79,6 +79,11 @@ input.in:focus,textarea.in:focus{outline:2px solid var(--cu);border-color:transp
 .bal small{color:var(--soft);font-size:14px}
 .bal div{font-size:46px;font-weight:300;letter-spacing:-.03em;line-height:1.1;margin-top:4px;white-space:nowrap}
 .bal div span{font-size:20px;color:var(--lt);font-weight:600;margin-left:6px}
+.bal .coin{width:44px;height:44px;display:block;margin:0 auto 8px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.tx .dot{position:relative}.tx .dot img{width:36px;height:36px;border-radius:50%}
+.tx .dot i{position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line)}
+.tx .dot i svg{width:10px;height:10px}
+.coinrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 12px;color:var(--lt);font-size:14px}.coinrow img{width:22px;height:22px;border-radius:50%}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .acts .btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .acts svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2}
@@ -333,12 +338,13 @@ const V = {
   busy: () => `<div class="done"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#2b2119" stroke-width="5"/><path class="spin" d="M25 5a20 20 0 0 1 20 20" fill="none" stroke="#c8743c" stroke-width="5" stroke-linecap="round"/></svg><h3 style="font-weight:300;font-size:22px;margin:18px 0 4px">${esc(S.busyText)}</h3><p class="t">Deriving hash-based keys</p></div>`,
 
   home: () => `<div class="top"><img src="logo.webp?v=5" alt="" style="height:26px;width:auto"><span style="flex:1"></span><span class="pill">Testnet</span><button class="icon" data-act="locknow" aria-label="Lock wallet">${ico.lock}</button><button class="icon" data-act="go" data-to="settings" aria-label="Settings">${ico.gear}</button></div>
-    <div class="bal"><small>Balance</small><div>${fmt(S.bal)}<span>ZPF</span></div></div>
+    <div class="bal"><img class="coin" src="coin.webp?v=5" alt="ZPF"><small>Balance</small><div>${fmt(S.bal)}<span>ZPF</span></div></div>
     <div class="acts"><button class="btn s" data-act="go" data-to="receive">${ico.down}Receive</button><button class="btn p" data-act="go" data-to="send" ${S.bal > FEE ? '' : 'disabled'}>${ico.up}Send</button></div>
     ${S.bal === 0 ? '<button class="btn g" data-act="faucet" style="margin-top:8px">Get 50 test ZPF</button>' : ''}
-    <div class="list"><h4>Activity</h4>${S.acts.length ? S.acts.map(a => `<div class="tx ${a.k}"><span class="dot">${a.k === 'in' ? ico.down : ico.up}</span><div><b>${a.k === 'in' ? 'Received' : 'Sent'}</b><small>${esc(a.who)} · ${esc(a.t)}${a.to ? ` <button class="mini" data-act="viewaddr" data-a="${esc(a.to)}" aria-label="View full address">${ico.eye}</button>` : ''}</small></div><em>${a.k === 'in' ? '+' : '−'}${fmt(a.v)}</em></div>`).join('') : '<p class="empty">No payments yet. Tap "Get 50 test ZPF" to try it.</p>'}</div>`,
+    <div class="list"><h4>Activity</h4>${S.acts.length ? S.acts.map(a => `<div class="tx ${a.k}"><span class="dot"><img src="coin.webp?v=5" alt=""><i>${a.k === 'in' ? ico.down : ico.up}</i></span><div><b>${a.k === 'in' ? 'Received' : 'Sent'}</b><small>${esc(a.who)} · ${esc(a.t)}${a.to ? ` <button class="mini" data-act="viewaddr" data-a="${esc(a.to)}" aria-label="View full address">${ico.eye}</button>` : ''}</small></div><em>${a.k === 'in' ? '+' : '−'}${fmt(a.v)}</em></div>`).join('') : '<p class="empty">No payments yet. Tap "Get 50 test ZPF" to try it.</p>'}</div>`,
 
   receive: () => `${top('Receive ZPF', 'home')}
+    <div class="coinrow"><img src="coin.webp?v=5" alt="">Z Proof · ZPF</div>
     <div class="qr" id="qr" aria-label="QR code of your address"></div>
     <div class="addr"><b>${S.addr.slice(0, 4)}</b>${S.addr.slice(4)}</div>
     <p class="t" style="margin-top:10px;font-size:14px">One-time address #${S.n + 1}. Use a fresh one for each payment to stay private.</p>
@@ -353,7 +359,7 @@ const V = {
     <div class="stack"><button class="btn g" data-act="sample">Use a sample address</button><button class="btn p" data-act="review">Review</button></div>`,
 
   confirm: () => { const v = S.pending; return `${top('Confirm payment', 'send')}
-    <div class="bal"><small>You're sending</small><div>${fmt(v.v)}<span>ZPF</span></div></div>
+    <div class="bal"><img class="coin" src="coin.webp?v=5" alt="ZPF"><small>You're sending</small><div>${fmt(v.v)}<span>ZPF</span></div></div>
     <div class="field"><span class="lab">To <button class="mini" data-act="viewaddr" data-a="${esc(v.to)}" aria-label="View full address">${ico.eye}</button></span><div class="full"><b>${esc(v.to.slice(0, 10))}</b>${esc(v.to.slice(10, -8))}<b>${esc(v.to.slice(-8))}</b></div></div>
     <p class="t" style="font-size:13px">Scammers use look-alike addresses. Check the highlighted start and end match exactly.</p>
     <div class="row"><span>Fee</span><span>${fmt(FEE)} ZPF</span></div>
@@ -552,7 +558,9 @@ document.addEventListener('visibilitychange', () => {
 });
 app.addEventListener('copy', e => { if (window.getSelection().anchorNode?.parentElement?.closest('.words')) e.preventDefault(); });
 
-app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; A[b.dataset.act](b); });
+// A 10 ms tap on buttons, like native wallet apps. Supported on Android; ignored where the browser has no vibration.
+const tap = () => { try { navigator.vibrate && navigator.vibrate(10); } catch (_) {} };
+app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; tap(); A[b.dataset.act](b); });
 app.addEventListener('change', e => { if (e.target.id === 'wrote') { S.wrote = e.target.checked; render(); } });
 
 const tick = () => { document.getElementById('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
