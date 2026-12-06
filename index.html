@@ -294,21 +294,30 @@ h2{font-size:clamp(30px,8.4vw,40px)}
 <section class="band strip2" id="compare">
   <div class="wrap">
     <h2>Built on Zcash, designed for what comes next</h2>
+    <p class="lede" style="max-width:62ch">Z Proof keeps what Zcash does well and replaces everything a quantum computer can break. Here is where it goes further.</p>
+    <div class="cols" style="margin:28px 0 40px">
+      <div class="card"><span class="tag">Speed</span><h3>3× faster blocks</h3><p>A new block every 25 seconds from day one, against 75 seconds on Zcash today and 10 minutes on Bitcoin. Fast finality and instant payment channels are on the roadmap.</p></div>
+      <div class="card"><span class="tag">Security</span><h3>Quantum-safe from block one</h3><p>Spends signed with SLH-DSA (FIPS 205) and payments encrypted with ML-KEM-768 (FIPS 203), both at NIST category 3. Zcash still relies on elliptic curves that Shor’s algorithm breaks.</p></div>
+      <div class="card pk"><span class="tag">Control</span><h3>No switches, no legacy</h3><p>No old pools to migrate, no admin keys, and no built-in switch to turn off private payments. Dev and partner funds sit in 2-of-3 quantum-safe treasuries.</p></div>
+    </div>
     <div class="scroll">
       <table class="stack">
         <thead><tr><th>Part</th><th>Zcash today</th><th>Z Proof</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td>Spend signatures</td><td>Elliptic curve (RedJubjub / RedPallas)</td><td>Hash-based (Lamport → SLH-DSA)</td><td class="ok">Prototype working</td></tr>
-          <tr><td>Private notes and nullifiers</td><td>Yes</td><td>Yes, same model</td><td class="ok">Prototype working</td></tr>
+          <tr><td>Spend signatures</td><td>Elliptic curve (RedJubjub / RedPallas)</td><td>SLH-DSA-SHAKE-192s, hash-based</td><td class="ok">Built and tested</td></tr>
+          <tr><td>Note encryption</td><td>Elliptic-curve Diffie-Hellman</td><td>ML-KEM-768 + AES-256-GCM</td><td class="ok">Built and tested</td></tr>
+          <tr><td>Block time</td><td>75 seconds</td><td>25 seconds</td><td class="ok">Running on devnet</td></tr>
+          <tr><td>Security level</td><td>Classical only</td><td>NIST category 3, quantum-safe</td><td class="ok">Built and tested</td></tr>
+          <tr><td>Treasury</td><td>Elliptic-curve multisig</td><td>2-of-3 SLH-DSA</td><td class="ok">Built and tested</td></tr>
+          <tr><td>Switch to turn off private spends</td><td>Scheduled on testnet</td><td>None</td><td class="ok">Removed</td></tr>
+          <tr><td>Private notes and nullifiers</td><td>Yes</td><td>Yes, same model</td><td class="ok">Built and tested</td></tr>
           <tr><td>Zero-knowledge proofs</td><td>Groth16 / Halo 2 (elliptic curve)</td><td>STARKs (hash-based)</td><td class="no">In development</td></tr>
-          <tr><td>Note encryption</td><td>Elliptic-curve Diffie-Hellman</td><td>ML-KEM</td><td class="no">Planned</td></tr>
           <tr><td>Maximum supply</td><td>21 million ZEC</td><td>21 million ZPF</td><td class="ok">In the code</td></tr>
-          <tr><td>Size per spend</td><td>About 2 KB</td><td>About 25 KB in prototype</td><td class="no">To be reduced</td></tr>
-          <tr><td>Years in production</td><td>Since 2016</td><td>Prototype stage</td><td class="no">Not yet audited</td></tr>
+          <tr><td>Years in production</td><td>Since 2016</td><td>Pre-testnet</td><td class="no">Not yet audited</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note" style="margin-top:22px">Post-quantum security has a cost: signatures and proofs are larger. Shrinking them without weakening security is one of the main engineering goals.</p>
+    <p class="note" style="margin-top:22px">Post-quantum security has a cost: signatures and proofs are larger. Shrinking them without weakening security is one of the main engineering goals. Zcash also plans 25-second blocks and post-quantum upgrades; Z Proof starts with both.</p>
   </div>
 </section>
 
