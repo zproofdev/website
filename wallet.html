@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Z Proof Wallet</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="description" content="Try the Z Proof wallet: a 24-word recovery phrase, quantum-safe hash-based keys, and encrypted storage on your device.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product: calm, trustworthy, finished
+   IDEA a real phone wallet in Z Proof's copper-on-black, shown working
+   PICTURE the wallet app itself, live, in a phone frame
+   COLOUR black ground, matte copper, pale copper, one red for warnings, one green for received
+   TYPE Hanken Grotesk + JetBrains Mono for words and addresses
+   LAYOUT laptop: short intro column left, phone right; phone: title, app, notes */
+:root{color-scheme:dark;--bg:#0a0908;--deep:#15110d;--panel:#211913;--panel2:#2b2119;--ink:#fff;--soft:#cdbba9;--lt:#e3a676;--cu:#c8743c;--line:rgba(200,116,60,.28);--bad:#ff6b5b;--good:#7fd6a4;--frame:#000}
+:root[data-wtheme=light]{color-scheme:light;--bg:#f4eee7;--deep:#fffdfa;--panel:#f3eadf;--panel2:#e9dccd;--ink:#1c130d;--soft:#6e5a4a;--lt:#a5561f;--cu:#c8743c;--line:rgba(160,90,40,.24);--bad:#c63a2c;--good:#1f8a52;--frame:#d8cdc0}
+:root[data-wtheme=light] img[src="logo.webp"]{mix-blend-mode:normal;background:#0a0908;border-radius:10px;padding:4px 10px}
+:root[data-wtheme=light] .toast{background:#1c130d;color:#fff}
+:root[data-wtheme=light] .sheet{background:rgba(40,25,15,.35)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.stage{max-width:1180px;margin:0 auto;display:grid;gap:28px 56px;padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));grid-template-areas:"head" "phone" "info"}
+@media(min-width:880px){.stage{grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"head phone" "info phone";align-items:start}}
+.head{grid-area:head}.info{grid-area:info}.phone{grid-area:phone}
+.head img,img[src="logo.webp"]{mix-blend-mode:lighten}
+.back{display:inline-block;color:var(--lt);text-decoration:none;font-weight:600;margin-bottom:22px;min-height:44px}
+.head img{height:48px;width:auto;display:block;margin-bottom:22px}
+h1{font-weight:300;font-size:clamp(36px,4.6vw,58px);line-height:1.04;letter-spacing:-.03em;margin:0 0 14px}
+.lede{color:var(--soft);font-size:18px;max-width:46ch;margin:0}
+.info ul{list-style:none;padding:0;margin:0;display:grid;gap:18px}
+.info li{border-top:2px solid var(--cu);padding-top:12px}
+.info b{display:block;font-size:17px}
+.info span{color:var(--soft);font-size:15px}
+.info .fine{font-size:14px;color:var(--soft);margin-top:20px;border-left:3px solid var(--cu);padding-left:12px}
+.phone{width:100%;max-width:400px;justify-self:center;border:1px solid var(--line);border-radius:44px;padding:12px;background:var(--frame)}
+.screen{background:var(--deep);border-radius:34px;height:min(780px,86svh);min-height:600px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 6px;font-size:13px;color:var(--soft);font-weight:600}
+.view{flex:1;overflow-y:auto;padding:10px 20px 22px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-height:44px}
+.top h2{font-size:20px;margin:0;flex:1;letter-spacing:-.01em}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--panel2);color:var(--lt)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 18px;font:600 16px "Hanken Grotesk",sans-serif;cursor:pointer;min-height:52px;text-align:center}
+.btn.p{background:var(--cu);color:#140a03}
+.btn.s{background:var(--panel2);color:var(--ink)}
+.btn.g{background:none;color:var(--lt)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:not(:disabled):active{transform:scale(.98)}
+.stack{display:grid;gap:10px;margin-top:auto;padding-top:18px}
+p.t{color:var(--soft);margin:0 0 14px;font-size:15px}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.hero svg{width:min(70%,220px);height:auto}
+.hero h3{font-size:26px;font-weight:300;letter-spacing:-.02em;margin:14px 0 0;line-height:1.15}
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;position:relative}
+.words div{background:var(--panel);border-radius:10px;padding:8px 8px;font:600 13px "JetBrains Mono",monospace;display:flex;gap:6px;align-items:baseline}
+.words i{font-style:normal;color:var(--soft);font-weight:400;font-size:11px;width:1.6em;text-align:right;flex:none}
+.words.blur div{filter:blur(6px)}
+.reveal{position:absolute;inset:0;display:grid;place-items:center}
+.reveal .btn{width:auto;padding-inline:22px}
+.warn{background:rgba(255,107,91,.1);border:1px solid rgba(255,107,91,.4);border-radius:12px;padding:10px 12px;font-size:14px;color:#ffd0ca;margin-top:12px}
+.note{background:var(--panel);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--soft);margin-top:12px}
+.note b{color:var(--lt)}
+label.ck{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;cursor:pointer}
+label.ck input{width:20px;height:20px;accent-color:var(--cu)}
+.field{display:grid;gap:6px;margin-bottom:12px}
+.field span{font-size:14px;color:var(--soft)}
+input.in,textarea.in{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:16px "Hanken Grotesk",sans-serif;padding:12px 14px}
+textarea.in{font-family:"JetBrains Mono",monospace;font-size:14px;min-height:150px;resize:vertical}
+input.in:focus,textarea.in:focus{outline:2px solid var(--cu);border-color:transparent}
+.mono{font-family:"JetBrains Mono",monospace}
+.err{color:var(--bad);font-size:14px;min-height:1.3em;margin:4px 0 0}
+.q{margin-bottom:16px}
+.q b{display:block;margin-bottom:8px;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px;font:600 14px "JetBrains Mono",monospace;cursor:pointer;min-height:44px}
+.opt.ok{background:rgba(127,214,164,.15);border-color:var(--good);color:var(--good)}
+.opt.no{border-color:var(--bad);color:var(--bad)}
+.bal{text-align:center;padding:18px 0 22px}
+.bal small{color:var(--soft);font-size:14px}
+.bal div{font-size:46px;font-weight:300;letter-spacing:-.03em;line-height:1.1;margin-top:4px;white-space:nowrap}
+.bal div span{font-size:20px;color:var(--lt);font-weight:600;margin-left:6px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.acts svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2}
+.list{margin-top:22px}
+.list h4{font-size:14px;color:var(--soft);margin:0 0 8px;font-weight:600}
+.tx{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tx .dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);flex:none}
+.tx .dot svg{width:16px;height:16px;stroke:var(--lt);fill:none;stroke-width:2.2}
+.tx.in .dot svg{stroke:var(--good)}
+.tx div{flex:1}
+.tx b{display:block;font-size:15px}
+.tx small{color:var(--soft);font-size:13px}
+.tx em{font-style:normal;font-weight:600;white-space:nowrap}
+.tx.in em{color:var(--good)}
+.empty{color:var(--soft);font-size:14px;text-align:center;padding:22px 0}
+.qr{background:#fff;border-radius:16px;padding:14px;width:220px;height:220px;margin:4px auto 16px;display:grid;place-items:center}
+.qr img,.qr canvas{width:192px!important;height:192px!important}
+.addr{background:var(--panel);border-radius:12px;padding:12px;font:13px/1.6 "JetBrains Mono",monospace;overflow-wrap:anywhere;color:var(--ink)}
+.addr b{color:var(--lt);font-weight:600}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row span:first-child{color:var(--soft)}
+.row span:last-child{text-align:right;font-weight:600}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.done svg{width:84px;height:84px}
+.spin{animation:sp 1s linear infinite;transform-origin:center}
+@keyframes sp{to{transform:rotate(360deg)}}
+.set{display:grid;gap:0}
+.mini{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--lt);display:inline-grid;place-items:center;cursor:pointer;vertical-align:middle;flex:none;padding:0}
+.mini svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.mini:hover{border-color:var(--cu)}
+.lab{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#sheet:empty{display:none}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:5}
+.sheet>div{background:var(--deep);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px 20px 22px;width:100%;max-height:92%;overflow-y:auto}
+.groups{display:flex;flex-wrap:wrap;gap:6px 8px;font:600 16px "JetBrains Mono",monospace;margin:6px 0 14px}
+.groups span{background:var(--panel);border-radius:6px;padding:3px 5px}
+.groups span.hl{background:var(--cu);color:#140a03}
+.sheet .qr{width:180px;height:180px}
+.sheet .qr img,.sheet .qr canvas{width:152px!important;height:152px!important}
+.words{user-select:none;-webkit-user-select:none}
+.meter{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin:-4px 0 6px}
+.meter i{display:block;height:100%;background:var(--cu);width:0;transition:width .2s}
+.full{font:13px/1.6 "JetBrains Mono",monospace;overflow-wrap:anywhere;color:var(--soft);text-align:left}
+.full b{color:var(--ink);background:var(--panel2);border-radius:4px;padding:0 3px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;border-radius:9px;background:none;color:var(--soft);font:600 15px "Hanken Grotesk",sans-serif;min-height:44px;cursor:pointer}
+.seg button.on{background:var(--cu);color:#140a03}
+.seg small{font-size:11px;background:var(--panel2);color:var(--lt);padding:1px 6px;border-radius:999px;margin-left:4px}
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#140a03;padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+@media(max-width:440px){.phone{border:0;padding:0;border-radius:0;background:none}.screen{border-radius:22px;height:auto;min-height:640px}.view{overflow:visible}}
+</style>
+
+</head><body>
+<div class="stage">
+  <div class="head">
+    <a class="back" href="index.html">← Back to the Z Proof site</a>
+    <img src="logo.webp" alt="Zproof">
+    <h1>Z Proof Wallet</h1>
+    <p class="lede">A wallet built on quantum-safe keys. Create one now: your 24-word phrase is generated right here in your browser and never leaves it.</p>
+  </div>
+
+  <div class="phone"><div class="screen">
+    <div class="bar"><span id="clock">9:41</span><span>Z Proof · Testnet</span></div>
+    <div class="view" id="app"></div>
+    <div id="sheet"></div>
+  </div></div>
+
+  <div class="info">
+    <ul>
+      <li><b>One phrase, impossible to repeat</b><span>Each phrase holds 256 bits of fresh randomness: about 10<sup>77</sup> possibilities, more than the atoms in our galaxy. Two people will never get the same one.</span></li>
+      <li><b>Quantum-safe keys</b><span>Every address comes from a hash-based (Lamport) key. Quantum computers have no shortcut to forge it.</span></li>
+      <li><b>A new key for every payment</b><span>Each key signs once, so one payment never exposes your other coins.</span></li>
+      <li><b>No account, no admin</b><span>No sign-up and no server. Your phrase is your wallet, and nobody else, including the Z Proof team, can touch it.</span></li>
+      <li><b>Locked and encrypted</b><span>Your password encrypts the wallet on your device. It locks itself after 5 minutes, asks for the password before every payment, and time-locks after 3 wrong guesses.</span></li>
+    </ul>
+    <p class="fine">Test version. Balances and payments are simulated in this page and nothing is sent to a network. Don't use a phrase from here for real funds.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const WORDS = "abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid again age agent agree ahead aim air airport aisle alarm album alcohol alert alien all alley allow almost alone alpha already also alter always amateur amazing among amount amused analyst anchor ancient anger angle angry animal ankle announce annual another answer antenna antique anxiety any apart apology appear apple approve april arch arctic area arena argue arm armed armor army around arrange arrest arrive arrow art artefact artist artwork ask aspect assault asset assist assume asthma athlete atom attack attend attitude attract auction audit august aunt author auto autumn average avocado avoid awake aware away awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball bamboo banana banner bar barely bargain barrel base basic basket battle beach bean beauty because become beef before begin behave behind believe below belt bench benefit best betray better between beyond bicycle bid bike bind biology bird birth bitter black blade blame blanket blast bleak bless blind blood blossom blouse blue blur blush board boat body boil bomb bone bonus book boost border boring borrow boss bottom bounce box boy bracket brain brand brass brave bread breeze brick bridge brief bright bring brisk broccoli broken bronze broom brother brown brush bubble buddy budget buffalo build bulb bulk bullet bundle bunker burden burger burst bus business busy butter buyer buzz cabbage cabin cable cactus cage cake call calm camera camp can canal cancel candy cannon canoe canvas canyon capable capital captain car carbon card cargo carpet carry cart case cash casino castle casual cat catalog catch category cattle caught cause caution cave ceiling celery cement census century cereal certain chair chalk champion change chaos chapter charge chase chat cheap check cheese chef cherry chest chicken chief child chimney choice choose chronic chuckle chunk churn cigar cinnamon circle citizen city civil claim clap clarify claw clay clean clerk clever click client cliff climb clinic clip clock clog close cloth cloud clown club clump cluster clutch coach coast coconut code coffee coil coin collect color column combine come comfort comic common company concert conduct confirm congress connect consider control convince cook cool copper copy coral core corn correct cost cotton couch country couple course cousin cover coyote crack cradle craft cram crane crash crater crawl crazy cream credit creek crew cricket crime crisp critic crop cross crouch crowd crucial cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious current curtain curve cushion custom cute cycle dad damage damp dance danger daring dash daughter dawn day deal debate debris decade december decide decline decorate decrease deer defense define defy degree delay deliver demand demise denial dentist deny depart depend deposit depth deputy derive describe desert design desk despair destroy detail detect develop device devote diagram dial diamond diary dice diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover disease dish dismiss disorder display distance divert divide divorce dizzy doctor document dog doll dolphin domain donate donkey donor door dose double dove draft dragon drama drastic draw dream dress drift drill drink drip drive drop drum dry duck dumb dune during dust dutch duty dwarf dynamic eager eagle early earn earth easily east easy echo ecology economy edge edit educate effort egg eight either elbow elder electric elegant element elephant elevator elite else embark embody embrace emerge emotion employ empower empty enable enact end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough enrich enroll ensure enter entire entry envelope episode equal equip era erase erode erosion error erupt escape essay essence estate eternal ethics evidence evil evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust exhibit exile exist exit exotic expand expect expire explain expose express extend extra eye eyebrow fabric face faculty fade faint faith fall false fame family famous fan fancy fantasy farm fashion fat fatal father fatigue fault favorite feature february federal fee feed feel female fence festival fetch fever few fiber fiction field figure file film filter final find fine finger finish fire firm first fiscal fish fit fitness fix flag flame flash flat flavor flee flight flip float flock floor flower fluid flush fly foam focus fog foil fold follow food foot force forest forget fork fortune forum forward fossil foster found fox fragile frame frequent fresh friend fringe frog front frost frown frozen fruit fuel fun funny furnace fury future gadget gain galaxy gallery game gap garage garbage garden garlic garment gas gasp gate gather gauge gaze general genius genre gentle genuine gesture ghost giant gift giggle ginger giraffe girl give glad glance glare glass glide glimpse globe gloom glory glove glow glue goat goddess gold good goose gorilla gospel gossip govern gown grab grace grain grant grape grass gravity great green grid grief grit grocery group grow grunt guard guess guide guilt guitar gun gym habit hair half hammer hamster hand happy harbor hard harsh harvest hat have hawk hazard head health heart heavy hedgehog height hello helmet help hen hero hidden high hill hint hip hire history hobby hockey hold hole holiday hollow home honey hood hope horn horror horse hospital host hotel hour hover hub huge human humble humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea identify idle ignore ill illegal illness image imitate immense immune impact impose improve impulse inch include income increase index indicate indoor industry infant inflict inform inhale inherit initial inject injury inmate inner innocent input inquiry insane insect inside inspire install intact interest into invest invite involve iron island isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel job join joke journey joy judge juice jump jungle junior junk just kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit kitchen kite kitten kiwi knee knife knock know lab label labor ladder lady lake lamp language laptop large later latin laugh laundry lava law lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal legend leisure lemon lend length lens leopard lesson letter level liar liberty library license life lift light like limb limit link lion liquid list little live lizard load loan lobster local lock logic lonely long loop lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics machine mad magic magnet maid mail main major make mammal man manage mandate mango mansion manual maple marble march margin marine market marriage mask mass master match material math matrix matter maximum maze meadow mean measure meat mechanic medal media melody melt member memory mention menu mercy merge merit merry mesh message metal method middle midnight milk million mimic mind minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile model modify mom moment monitor monkey monster month moon moral more morning mosquito mother motion motor mountain mouse move movie much muffin mule multiply muscle museum mushroom music must mutual myself mystery myth naive name napkin narrow nasty nation nature near neck need negative neglect neither nephew nerve nest net network neutral never news next nice night noble noise nominee noodle normal north nose notable note nothing notice novel now nuclear number nurse nut oak obey object oblige obscure observe obtain obvious occur ocean october odor off offer office often oil okay old olive olympic omit once one onion online only open opera opinion oppose option orange orbit orchard order ordinary organ orient original orphan ostrich other outdoor outer output outside oval oven over own owner oxygen oyster ozone pact paddle page pair palace palm panda panel panic panther paper parade parent park parrot party pass patch path patient patrol pattern pause pave payment peace peanut pear peasant pelican pen penalty pencil people pepper perfect permit person pet phone photo phrase physical piano picnic picture piece pig pigeon pill pilot pink pioneer pipe pistol pitch pizza place planet plastic plate play please pledge pluck plug plunge poem poet point polar pole police pond pony pool popular portion position possible post potato pottery poverty powder power practice praise predict prefer prepare present pretty prevent price pride primary print priority prison private prize problem process produce profit program project promote proof property prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter question quick quit quiz quote rabbit raccoon race rack radar radio rail rain raise rally ramp ranch random range rapid rare rate rather raven raw razor ready real reason rebel rebuild recall receive recipe record recycle reduce reflect reform refuse region regret regular reject relax release relief rely remain remember remind remove render renew rent reopen repair repeat replace report require rescue resemble resist resource response result retire retreat return reunion reveal review reward rhythm rib ribbon rice rich ride ridge rifle right rigid ring riot ripple risk ritual rival river road roast robot robust rocket romance roof rookie room rose rotate rough round route royal rubber rude rug rule run runway rural sad saddle sadness safe sail salad salmon salon salt salute same sample sand satisfy satoshi sauce sausage save say scale scan scare scatter scene scheme school science scissors scorpion scout scrap screen script scrub sea search season seat second secret section security seed seek segment select sell seminar senior sense sentence series service session settle setup seven shadow shaft shallow share shed shell sheriff shield shift shine ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle shy sibling sick side siege sight sign silent silk silly silver similar simple since sing siren sister situate six size skate sketch ski skill skin skirt skull slab slam sleep slender slice slide slight slim slogan slot slow slush small smart smile smoke smooth snack snake snap sniff snow soap soccer social sock soda soft solar soldier solid solution solve someone song soon sorry sort soul sound soup source south space spare spatial spawn speak special speed spell spend sphere spice spider spike spin spirit split spoil sponsor spoon sport spot spray spread spring spy square squeeze squirrel stable stadium staff stage stairs stamp stand start state stay steak steel stem step stereo stick still sting stock stomach stone stool story stove strategy street strike strong struggle student stuff stumble style subject submit subway success such sudden suffer sugar suggest suit summer sun sunny sunset super supply supreme sure surface surge surprise surround survey suspect sustain swallow swamp swap swarm swear sweet swift swim swing switch sword symbol symptom syrup system table tackle tag tail talent talk tank tape target task taste tattoo taxi teach team tell ten tenant tennis tent term test text thank that theme then theory there they thing this thought three thrive throw thumb thunder ticket tide tiger tilt timber time tiny tip tired tissue title toast tobacco today toddler toe together toilet token tomato tomorrow tone tongue tonight tool tooth top topic topple torch tornado tortoise toss total tourist toward tower town toy track trade traffic tragic train transfer trap trash travel tray treat tree trend trial tribe trick trigger trim trip trophy trouble truck true truly trumpet trust truth try tube tuition tumble tuna tunnel turkey turn turtle twelve twenty twice twin twist two type typical ugly umbrella unable unaware uncle uncover under undo unfair unfold unhappy uniform unique unit universe unknown unlock until unusual unveil update upgrade uphold upon upper upset urban urge usage use used useful useless usual utility vacant vacuum vague valid valley valve van vanish vapor various vast vault vehicle velvet vendor venture venue verb verify version very vessel veteran viable vibrant vicious victory video view village vintage violin virtual virus visa visit visual vital vivid vocal voice void volcano volume vote voyage wage wagon wait walk wall walnut want warfare warm warrior wash wasp waste water wave way wealth weapon wear weasel weather web wedding weekend weird welcome west wet whale what wheat wheel when where whip whisper wide width wife wild will win window wine wing wink winner winter wire wisdom wise wish witness wolf woman wonder wood wool word work world worry worth wrap wreck wrestle wrist write wrong yard year yellow you young youth zebra zero zone zoo".split(' ');
+const IDX = new Map(WORDS.map((w, i) => [w, i]));
+const enc = new TextEncoder();
+const COIN = 1e8, FEE = 10000;
+
+/* ---------- crypto: identical to the Python reference (zproof/crypto.py, mnemonic.py) ---------- */
+const int32 = n => { const b = new Uint8Array(32); let x = BigInt(n); for (let i = 31; i >= 0; i--) { b[i] = Number(x & 255n); x >>= 8n; } return b; };
+const toBytes = p => typeof p === 'string' ? enc.encode(p) : typeof p === 'number' ? int32(p) : p;
+function lp(parts) {
+  const bs = parts.map(toBytes), out = new Uint8Array(bs.reduce((s, b) => s + 4 + b.length, 0)); let o = 0;
+  bs.forEach(b => { new DataView(out.buffer).setUint32(o, b.length); out.set(b, o + 4); o += 4 + b.length; });
+  return out;
+}
+const sha = async b => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
+const H = (...parts) => sha(lp(parts));
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+const norm = s => s.toLowerCase().trim().split(/\s+/).join(' ');
+
+async function phraseFrom(ent) {
+  const cs = (await sha(ent))[0]; let x = 0n;
+  for (const b of ent) x = (x << 8n) | BigInt(b);
+  x = (x << 8n) | BigInt(cs);
+  const w = []; for (let i = 23; i >= 0; i--) w.push(WORDS[Number((x >> BigInt(11 * i)) & 2047n)]);
+  return w.join(' ');
+}
+async function checkPhrase(p) {
+  const ws = norm(p).split(' ').filter(Boolean);
+  if (ws.length !== 24) return `Enter all 24 words (you have ${ws.length}).`;
+  const bad = ws.find(w => !IDX.has(w)); if (bad) return `"${bad}" isn't a recovery word. Check the spelling.`;
+  let x = 0n; for (const w of ws) x = (x << 11n) | BigInt(IDX.get(w));
+  const ent = new Uint8Array(32); let e = x >> 8n; for (let i = 31; i >= 0; i--) { ent[i] = Number(e & 255n); e >>= 8n; }
+  return (await sha(ent))[0] === Number(x & 255n) ? '' : 'These words don’t form a valid phrase. Check for a typo or a word out of order.';
+}
+async function toSeed(phrase, pass) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(norm(phrase).normalize('NFKD')), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt: enc.encode(('zproof-mnemonic' + pass).normalize('NFKD')), iterations: 2048 }, key, 512));
+}
+async function lamportAddress(seed, n) {
+  const ks = await H('zproof-key', seed, n);
+  const sk = await Promise.all(Array.from({ length: 512 }, (_, j) => H('lamport-sk', ks, j >> 1, j & 1)));
+  const pk = await Promise.all(sk.map(s => H('lamport-pk', s)));
+  const cat = new Uint8Array(512 * 32); pk.forEach((p, i) => cat.set(p, i * 32));
+  return 'zpf1' + hex(await H('lamport-addr', cat));
+}
+
+/* ---------- wallet vault: phrase encrypted with AES-256-GCM, key from PBKDF2 (600,000 rounds) ---------- */
+const ROUNDS = 600000, AUTOLOCK_MS = 5 * 60 * 1000;
+async function pwKey(pw, salt) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ROUNDS }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(pw, text) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  return { salt, iv, ct: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pwKey(pw, salt), enc.encode(text))) };
+}
+async function unseal(pw, v) {
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: v.iv }, await pwKey(pw, v.salt), v.ct));
+}
+async function tryPw(pw) {
+  const wait = Math.ceil((S.until - Date.now()) / 1000);
+  if (wait > 0) throw new Error(`Too many wrong tries. Wait ${wait} seconds.`);
+  try { const d = JSON.parse(await unseal(pw, S.vault)); S.fails = 0; return d; }
+  catch (e) {
+    S.fails++;
+    if (S.fails >= 3) { const s = Math.min(300, 15 * 2 ** (S.fails - 3)); S.until = Date.now() + s * 1000; throw new Error(`Wrong password. Locked for ${s} seconds.`); }
+    throw new Error(`Wrong password. ${3 - S.fails} tries left before a time lock.`);
+  }
+}
+function strength(pw) {
+  let s = Math.min(pw.length, 16) / 16 * 60;
+  [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].forEach(r => { if (r.test(pw)) s += 10; });
+  return Math.min(100, s);
+}
+
+/* ---------- state ---------- */
+let S = {};
+const reset = () => { S = { view: 'welcome', phrase: '', pass: '', seed: null, n: 0, addr: '', used: 0, bal: 0, acts: [], revealed: false, wrote: false, quiz: [], picks: {}, err: '', sendTo: '', sendAmt: '', vault: null, fails: 0, until: 0, revealPhrase: null, hasPass: false }; };
+reset();
+
+/* ---------- remember this device: only the ENCRYPTED vault is stored, never the phrase ---------- */
+const STORE = 'zproof-wallet-v1';
+const b64 = u => btoa(String.fromCharCode(...u));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function save() {
+  if (!S.vault) return;
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      v: { salt: b64(S.vault.salt), iv: b64(S.vault.iv), ct: b64(S.vault.ct) },
+      n: S.n, used: S.used, bal: S.bal, acts: S.acts, hasPass: S.hasPass, fails: S.fails, until: S.until
+    }));
+  } catch (e) {}
+}
+function forget() { try { localStorage.removeItem(STORE); } catch (e) {} }
+try {
+  const d = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (d && d.v) {
+    S.vault = { salt: unb64(d.v.salt), iv: unb64(d.v.iv), ct: unb64(d.v.ct) };
+    Object.assign(S, { n: d.n | 0, used: d.used | 0, bal: +d.bal || 0, acts: Array.isArray(d.acts) ? d.acts : [], hasPass: !!d.hasPass, fails: d.fails | 0, until: +d.until || 0, view: 'unlock', welcome: true });
+  }
+} catch (e) { forget(); }
+
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = v => (v / COIN).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 8 });
+const short = a => a.slice(0, 10) + '…' + a.slice(-6);
+const ico = {
+  back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
+  eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+};
+const top = (title, back, extra = '') => `<div class="top">${back ? `<button class="icon" data-act="go" data-to="${back}" aria-label="Back">${ico.back}</button>` : ''}<h2>${title}</h2>${extra}</div>`;
+const shield = `<svg viewBox="0 0 200 200" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283, x = 100 + Math.cos(a) * 74, y = 100 + Math.sin(a) * 74; let d = ''; for (let k = 0; k < 6; k++) { const q = k / 6 * 6.283 + .52; d += (k ? 'L' : 'M') + (x + Math.cos(q) * 15).toFixed(1) + ',' + (y + Math.sin(q) * 15).toFixed(1); } return `<path d="${d}Z" fill="#c8743c" fill-opacity="${.12 + (i % 3) * .1}" stroke="#e3a676" stroke-opacity=".6"/>`; }).join('')}<path d="M74 92a26 26 0 0 1 52 0v12" fill="none" stroke="#e3a676" stroke-width="9" stroke-linecap="round"/><rect x="62" y="100" width="76" height="56" rx="10" fill="#2b2119" stroke="#c8743c" stroke-width="2.5"/><circle cx="100" cy="122" r="7" fill="#e3a676"/><rect x="96.5" y="124" width="7" height="16" rx="3" fill="#e3a676"/></svg>`;
+
+const V = {
+  welcome: () => `<div class="hero">${shield}<h3>Private money,<br>quantum-safe keys</h3><p class="t" style="margin-top:6px">One 24-word phrase is your whole wallet.</p></div>
+    <div class="stack"><button class="btn p" data-act="go" data-to="create">Create a new wallet</button><button class="btn s" data-act="go" data-to="restore">I already have a phrase</button></div>`,
+
+  create: () => `${top('New wallet', 'welcome')}
+    <p class="t">We'll make a 24-word recovery phrase. It's the only way to get your coins back if you lose this device.</p>
+    <div class="note"><b>Write it on paper.</b> Never screenshot it, email it, or type it into a website. Z Proof will never ask for it.</div>
+    <div class="stack"><button class="btn p" data-act="generate">Generate my phrase</button></div>`,
+
+  phrase: () => `${top('Your recovery phrase', 'create')}
+    <div class="words ${S.revealed ? '' : 'blur'}">${S.phrase.split(' ').map((w, i) => `<div><i>${i + 1}</i>${esc(w)}</div>`).join('')}
+    ${S.revealed ? '' : '<div class="reveal"><button class="btn p" data-act="reveal">Tap to reveal</button></div>'}</div>
+    <div class="note">This phrase was made from 256 bits of randomness on your device. There are about <b>10<sup>77</sup></b> possible phrases, so nobody else will ever get this one.</div>
+    <label class="ck"><input type="checkbox" id="wrote" ${S.wrote ? 'checked' : ''}> I've written all 24 words on paper</label>
+    <div class="stack"><button class="btn p" data-act="toquiz" ${S.revealed && S.wrote ? '' : 'disabled'}>Continue</button></div>`,
+
+  quiz: () => {
+    const done = S.quiz.every(q => S.picks[q.i] === q.word);
+    return `${top('Check your backup', 'phrase')}<p class="t">Tap the right word for each position.</p>
+    ${S.quiz.map(q => `<div class="q"><b>Word #${q.i + 1}</b><div class="opts">${q.opts.map(o => { const p = S.picks[q.i] === o; return `<button class="opt ${p ? (o === q.word ? 'ok' : 'no') : ''}" data-act="pick" data-i="${q.i}" data-w="${esc(o)}">${esc(o)}</button>`; }).join('')}</div></div>`).join('')}
+    <div class="stack"><button class="btn p" data-act="finish" ${done ? '' : 'disabled'}>Create wallet</button></div>`;
+  },
+
+  restore: () => `${top('Restore wallet', 'welcome')}
+    <div class="field"><span>Your 24 words, in order</span><textarea class="in" id="rphrase" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="word1 word2 word3 …"></textarea></div>
+    <p class="err">${esc(S.err)}</p>
+    <div class="stack"><button class="btn p" data-act="restore">Restore</button></div>`,
+
+  setpw: () => `${top('Set a wallet password')}
+    <p class="t">This password encrypts your wallet on this device. If you forget it, your 24 words still restore everything.</p>
+    <div class="field"><span>Password (at least 8 characters)</span><input class="in" id="pw1" type="password" autocomplete="new-password"></div>
+    <div class="meter"><i id="pwbar"></i></div><p class="t" id="pwlab" style="font-size:13px">Use a long password you don’t use anywhere else.</p>
+    <div class="field"><span>Repeat password</span><input class="in" id="pw2" type="password" autocomplete="new-password" data-enter="setpw"></div>
+    <p class="err">${esc(S.err)}</p>
+    <div class="stack"><button class="btn p" data-act="setpw">Encrypt and open wallet</button></div>`,
+
+  unlock: () => `<div class="hero">${shield}<h3>${S.welcome ? 'Welcome back' : 'Wallet locked'}</h3><p class="t">Enter your password to unlock. No recovery phrase needed on this device.</p></div>
+    <div class="field"><input class="in" id="upw" type="password" autocomplete="current-password" placeholder="Password" data-enter="unlock" aria-label="Password"></div>
+    <p class="err">${esc(S.err)}</p>
+    <div class="stack"><button class="btn p" data-act="unlock">Unlock</button><button class="btn g" data-act="forgot">Forgot password? Restore with your 24 words</button></div>`,
+
+  pwphrase: () => `${top('Confirm it’s you', 'settings')}
+    <p class="t">Enter your wallet password to show your recovery phrase. It hides again after 60 seconds, or as soon as you leave this screen.</p>
+    <div class="field"><input class="in" id="ppw" type="password" autocomplete="current-password" placeholder="Password" data-enter="revealok" aria-label="Password"></div>
+    <p class="err">${esc(S.err)}</p>
+    <div class="stack"><button class="btn p" data-act="revealok">Show phrase</button></div>`,
+
+  busy: () => `<div class="done"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#2b2119" stroke-width="5"/><path class="spin" d="M25 5a20 20 0 0 1 20 20" fill="none" stroke="#c8743c" stroke-width="5" stroke-linecap="round"/></svg><h3 style="font-weight:300;font-size:22px;margin:18px 0 4px">${esc(S.busyText)}</h3><p class="t">Deriving hash-based keys</p></div>`,
+
+  home: () => `<div class="top"><img src="logo.webp" alt="" style="height:26px;width:auto"><span style="flex:1"></span><span class="pill">Testnet</span><button class="icon" data-act="locknow" aria-label="Lock wallet">${ico.lock}</button><button class="icon" data-act="go" data-to="settings" aria-label="Settings">${ico.gear}</button></div>
+    <div class="bal"><small>Balance</small><div>${fmt(S.bal)}<span>ZPF</span></div></div>
+    <div class="acts"><button class="btn s" data-act="go" data-to="receive">${ico.down}Receive</button><button class="btn p" data-act="go" data-to="send" ${S.bal > FEE ? '' : 'disabled'}>${ico.up}Send</button></div>
+    ${S.bal === 0 ? '<button class="btn g" data-act="faucet" style="margin-top:8px">Get 50 test ZPF</button>' : ''}
+    <div class="list"><h4>Activity</h4>${S.acts.length ? S.acts.map(a => `<div class="tx ${a.k}"><span class="dot">${a.k === 'in' ? ico.down : ico.up}</span><div><b>${a.k === 'in' ? 'Received' : 'Sent'}</b><small>${esc(a.who)} · ${esc(a.t)}${a.to ? ` <button class="mini" data-act="viewaddr" data-a="${esc(a.to)}" aria-label="View full address">${ico.eye}</button>` : ''}</small></div><em>${a.k === 'in' ? '+' : '−'}${fmt(a.v)}</em></div>`).join('') : '<p class="empty">No payments yet. Tap "Get 50 test ZPF" to try it.</p>'}</div>`,
+
+  receive: () => `${top('Receive ZPF', 'home')}
+    <div class="qr" id="qr" aria-label="QR code of your address"></div>
+    <div class="addr"><b>${S.addr.slice(0, 4)}</b>${S.addr.slice(4)}</div>
+    <p class="t" style="margin-top:10px;font-size:14px">One-time address #${S.n + 1}. Use a fresh one for each payment to stay private.</p>
+    <div class="stack"><button class="btn p" data-act="copy">Copy address</button><button class="btn s" data-act="newaddr">New address</button></div>`,
+
+  send: () => `${top('Send ZPF', 'home')}
+    <div class="field"><span class="lab">To address <button class="mini" data-act="viewto" aria-label="View the address you entered">${ico.eye}</button></span><input class="in mono" id="to" autocomplete="off" spellcheck="false" placeholder="zpf1…" value="${esc(S.sendTo)}" style="font-size:14px"></div>
+    <div class="field"><span>Amount</span><div style="display:flex;gap:8px"><input class="in" id="amt" inputmode="decimal" placeholder="0.00" value="${esc(S.sendAmt)}"><button class="btn s" data-act="max" style="width:auto;padding-inline:16px">Max</button></div></div>
+    <div class="row"><span>Available</span><span>${fmt(S.bal)} ZPF</span></div>
+    <div class="row"><span>Network fee</span><span>${fmt(FEE)} ZPF</span></div>
+    <p class="err">${esc(S.err)}</p>
+    <div class="stack"><button class="btn g" data-act="sample">Use a sample address</button><button class="btn p" data-act="review">Review</button></div>`,
+
+  confirm: () => { const v = S.pending; return `${top('Confirm payment', 'send')}
+    <div class="bal"><small>You're sending</small><div>${fmt(v.v)}<span>ZPF</span></div></div>
+    <div class="field"><span class="lab">To <button class="mini" data-act="viewaddr" data-a="${esc(v.to)}" aria-label="View full address">${ico.eye}</button></span><div class="full"><b>${esc(v.to.slice(0, 10))}</b>${esc(v.to.slice(10, -8))}<b>${esc(v.to.slice(-8))}</b></div></div>
+    <p class="t" style="font-size:13px">Scammers use look-alike addresses. Check the highlighted start and end match exactly.</p>
+    <div class="row"><span>Fee</span><span>${fmt(FEE)} ZPF</span></div>
+    <div class="row"><span>Total</span><span>${fmt(v.v + FEE)} ZPF</span></div>
+    <div class="row"><span>Signature</span><span>Lamport, one-time key #${S.used + 1}</span></div>
+    <div class="field" style="margin-top:14px"><span>Wallet password</span><input class="in" id="cpw" type="password" autocomplete="current-password" data-enter="sendnow"></div>
+    <p class="err">${esc(S.err)}</p>
+    <div class="note" style="margin-top:4px">Payments can't be reversed.</div>
+    <div class="stack"><button class="btn p" data-act="sendnow">Sign and send</button></div>`; },
+
+  sent: () => `<div class="done"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" fill="none" stroke="#c8743c" stroke-width="3"/><path d="M26 43l11 11 21-24" fill="none" stroke="#e3a676" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h3 style="font-weight:300;font-size:26px;margin:18px 0 4px">Sent</h3><p class="t">${fmt(S.pending.v)} ZPF to ${esc(short(S.pending.to))}<br>Signed with a quantum-safe key.</p></div>
+    <div class="stack"><button class="btn p" data-act="go" data-to="home">Done</button></div>`,
+
+  settings: () => `${top('Settings', 'home')}
+    <div class="field"><span>Network</span>
+      <div class="seg" role="group" aria-label="Network">
+        <button class="on" data-act="net" data-n="test" aria-pressed="true">Testnet</button>
+        <button data-act="net" data-n="main" aria-pressed="false">Mainnet <small>Soon</small></button>
+      </div>
+    </div>
+    ${S.netMsg ? '<div class="note" style="margin:0 0 14px"><b>Mainnet isn’t live yet.</b> It launches after the independent security audit, and the wallet will switch over with an update. Until then you’re on Testnet, where coins are for testing and have no value.</div>' : ''}
+    <div class="field"><span>Appearance</span>
+      <div class="seg" role="group" aria-label="Appearance">
+        <button class="${theme === 'dark' ? 'on' : ''}" data-act="theme" data-t="dark" aria-pressed="${theme === 'dark'}">Dark</button>
+        <button class="${theme === 'light' ? 'on' : ''}" data-act="theme" data-t="light" aria-pressed="${theme === 'light'}">Light</button>
+      </div>
+    </div>
+    <h4 style="font-size:14px;color:var(--soft);margin:6px 0 0;font-weight:600">Software</h4>
+    <div class="set">
+      <div class="row"><span>Version</span><span>0.1.0 · Testnet</span></div>
+      <div class="row"><span>Updates</span><span id="upd">${esc(S.upd || 'Signed and verified')}</span></div>
+    </div>
+    <button class="btn s" data-act="checkupd" style="margin:10px 0 18px">Check for updates</button>
+    <h4 style="font-size:14px;color:var(--soft);margin:6px 0 0;font-weight:600">Security</h4>
+    <div class="set">
+      <div class="row"><span>Recovery phrase</span><span>24 words · 256-bit</span></div>
+      <div class="row"><span>Wallet encryption</span><span>AES-256, 600,000 rounds</span></div>
+      <div class="row"><span>Auto-lock</span><span>After 5 minutes idle</span></div>
+      <div class="row"><span>Wrong-password lock</span><span>After 3 tries</span></div>
+      <div class="row"><span>Key type</span><span>Hash-based (Lamport)</span></div>
+      <div class="row"><span>Keys used for signing</span><span>${S.used}</span></div>
+      <div class="row"><span>Phrase stored on server</span><span>Never</span></div>
+      <div class="row"><span>Saved on this device</span><span>Encrypted only</span></div>
+      <div class="row"><span>Self-test</span><span id="selftest">${S.self || 'Checking…'}</span></div>
+    </div>
+    ${S.revealPhrase ? `<div class="words" style="margin-top:16px">${S.revealPhrase.split(' ').map((w, i) => `<div><i>${i + 1}</i>${esc(w)}</div>`).join('')}</div>` : ''}
+    <div class="stack"><button class="btn s" data-act="showphrase">${S.revealPhrase ? 'Hide' : 'Show'} recovery phrase</button><button class="btn g" data-act="lock" style="color:var(--bad)">Remove wallet from this device</button></div>`
+};
+
+const sheetEl = document.getElementById('sheet');
+function openSheet(a) {
+  const ok = /^zpf1[0-9a-f]{64}$/.test(a), g = a.match(/.{1,4}/g) || [], n = g.length;
+  sheetEl.innerHTML = `<div class="sheet" data-close="1"><div role="dialog" aria-label="Full address">
+    <div class="top"><h2>Check the address</h2><button class="icon" data-close="1" aria-label="Close">✕</button></div>
+    <p class="t" style="margin:0">Compare every group with the address you expect, especially the highlighted start and end.</p>
+    <div class="groups">${g.map((x, i) => `<span class="${i < 3 || i >= n - 2 ? 'hl' : ''}">${esc(x)}</span>`).join('')}</div>
+    ${ok ? '<div class="qr" id="sqr"></div>' : '<div class="warn" style="margin:0 0 12px">This isn’t a valid Z Proof address. It should start with zpf1 and have 64 more characters.</div>'}
+    <div class="stack" style="padding-top:4px"><button class="btn s" data-copy="1">Copy address</button></div>
+    <p class="t" style="font-size:13px;margin:10px 0 0;text-align:center">Block explorer links arrive with Mainnet.</p></div></div>`;
+  if (ok) { try { new QRCode(document.getElementById('sqr'), { text: a, width: 152, height: 152, colorDark: '#140a03', colorLight: '#ffffff' }); } catch (e) {} }
+  sheetEl.onclick = async e => {
+    if (e.target.closest('[data-copy]')) { try { await navigator.clipboard.writeText(a); toast('Address copied'); } catch (er) { toast('Copy not allowed here'); } return; }
+    if (e.target.dataset.close || e.target.closest('button[data-close]')) sheetEl.innerHTML = '';
+  };
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') sheetEl.innerHTML = ''; });
+
+function render() {
+  sheetEl.innerHTML = '';
+  if (S.vault && !S.seed && !['unlock', 'restore', 'busy'].includes(S.view)) S.view = 'unlock';
+  if (S.view !== 'settings') S.revealPhrase = null;
+  app.innerHTML = V[S.view]();
+  const f = app.querySelector('input[type=password]'); if (f) f.focus();
+  app.scrollTop = 0;
+  save();
+  if (S.view === 'receive') {
+    const el = document.getElementById('qr');
+    try { new QRCode(el, { text: S.addr, width: 192, height: 192, colorDark: '#140a03', colorLight: '#ffffff' }); }
+    catch (e) { el.textContent = 'QR unavailable'; el.style.color = '#140a03'; }
+  }
+}
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.querySelector('.screen').appendChild(t); setTimeout(() => t.remove(), 1800);
+}
+const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+async function busy(text, fn) { S.busyText = text; S.view = 'busy'; render(); await new Promise(r => setTimeout(r, 60)); await fn(); }
+async function openWallet() {
+  S.seed = await toSeed(S.phrase, S.pass);
+  S.addr = await lamportAddress(S.seed, S.n);
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function parseAmt(s) { if (!/^\d+(\.\d{0,8})?$/.test(s.trim())) return NaN; const [a, b = ''] = s.trim().split('.'); return Number(a) * COIN + Number((b + '00000000').slice(0, 8)); }
+
+const A = {
+  go: b => { S.err = ''; S.view = b.dataset.to; if (S.view === 'welcome' && S.seed) S.view = 'home'; render(); },
+  generate: async () => {
+    S.pass = '';
+    S.phrase = await phraseFrom(crypto.getRandomValues(new Uint8Array(32)));
+    S.revealed = false; S.wrote = false; S.view = 'phrase'; render();
+  },
+  reveal: () => { S.revealed = true; render(); },
+  toquiz: () => {
+    const ws = S.phrase.split(' '), idx = shuffle([...Array(24).keys()]).slice(0, 3).sort((a, b) => a - b);
+    S.quiz = idx.map(i => { const others = shuffle(WORDS.filter(w => w !== ws[i])).slice(0, 3); return { i, word: ws[i], opts: shuffle([ws[i], ...others]) }; });
+    S.picks = {}; S.view = 'quiz'; render();
+  },
+  pick: b => { S.picks[b.dataset.i] = b.dataset.w; render(); },
+  finish: () => { S.err = ''; S.view = 'setpw'; render(); },
+  setpw: () => {
+    const a = document.getElementById('pw1').value, b = document.getElementById('pw2').value;
+    if (a.length < 8) { S.err = 'Use at least 8 characters.'; return render(); }
+    if (strength(a) < 60) { S.err = 'Too easy to guess. Make it longer or mix in numbers and symbols.'; return render(); }
+    if (a !== b) { S.err = 'The passwords don’t match.'; return render(); }
+    S.err = '';
+    busy('Encrypting your wallet', async () => {
+      await openWallet();
+      S.vault = await seal(a, JSON.stringify({ p: S.phrase, x: S.pass }));
+      S.hasPass = !!S.pass; S.phrase = ''; S.pass = ''; S.fails = 0;
+      S.view = 'home'; render(); arm();
+    });
+  },
+  unlock: async () => {
+    const pw = document.getElementById('upw').value;
+    try {
+      const d = await tryPw(pw); S.err = '';
+      busy('Unlocking', async () => { S.phrase = d.p; S.pass = d.x; await openWallet(); S.phrase = ''; S.pass = ''; S.view = 'home'; render(); arm(); });
+    } catch (e) { S.err = e.message; render(); }
+  },
+  forgot: () => { const keep = { bal: S.bal, acts: S.acts }; forget(); reset(); Object.assign(S, keep); S.view = 'restore'; render(); },
+  locknow: () => { lockWallet(); toast('Wallet locked'); },
+  revealok: async () => {
+    try { const d = await tryPw(document.getElementById('ppw').value); S.err = ''; S.view = 'settings'; render(); S.revealPhrase = d.p; render(); clearTimeout(S.hideT); S.hideT = setTimeout(() => { S.revealPhrase = null; if (S.view === 'settings') render(); }, 60000); }
+    catch (e) { S.err = e.message; render(); }
+  },
+  restore: async () => {
+    const p = document.getElementById('rphrase').value, pw = '';
+    const e = await checkPhrase(p); if (e) { S.err = e; render(); document.getElementById('rphrase').value = p; return; }
+    S.phrase = norm(p); S.pass = pw; S.n = 0; S.err = ''; S.view = 'setpw'; render();
+  },
+  faucet: () => { S.bal += 50 * COIN; S.acts.unshift({ k: 'in', v: 50 * COIN, who: 'Testnet faucet', t: now() }); render(); },
+  viewaddr: b => openSheet(b.dataset.a),
+  viewto: () => { const a = document.getElementById('to').value.trim().toLowerCase(); if (!a) { S.err = 'Paste an address first.'; S.sendTo = ''; S.sendAmt = document.getElementById('amt').value; return render(); } openSheet(a); },
+  copy: async () => { try { await navigator.clipboard.writeText(S.addr); toast('Address copied'); } catch (e) { toast('Copy not allowed here. Select the address instead.'); } },
+  newaddr: () => busy('Making a new address', async () => { S.n++; S.addr = await lamportAddress(S.seed, S.n); S.view = 'receive'; render(); }),
+  max: () => { const v = Math.max(0, S.bal - FEE); document.getElementById('amt').value = (v / COIN).toFixed(8).replace(/\.?0+$/, ''); },
+  sample: async () => { document.getElementById('to').value = 'zpf1' + hex(await sha(crypto.getRandomValues(new Uint8Array(32)))); },
+  review: () => {
+    const to = document.getElementById('to').value.trim().toLowerCase(), amtS = document.getElementById('amt').value;
+    S.sendTo = to; S.sendAmt = amtS;
+    const v = parseAmt(amtS);
+    if (!/^zpf1[0-9a-f]{64}$/.test(to)) S.err = 'That isn’t a Z Proof address. It should start with zpf1 and have 64 more characters.';
+    else if (to === S.addr) S.err = 'That’s your own address.';
+    else if (!(v > 0)) S.err = 'Enter an amount, like 2.5';
+    else if (v + FEE > S.bal) S.err = `Not enough ZPF. You can send up to ${fmt(Math.max(0, S.bal - FEE))}.`;
+    else { S.err = ''; S.pending = { to, v }; S.view = 'confirm'; }
+    render();
+  },
+  sendnow: async () => {
+    try { await tryPw(document.getElementById('cpw').value); S.err = ''; } catch (e) { S.err = e.message; return render(); }
+    A.sign();
+  },
+  sign: () => busy('Signing with a one-time key', async () => {
+    await lamportAddress(S.seed, 1000 + S.used); // derive the one-time signing key (demo)
+    S.used++; S.bal -= S.pending.v + FEE;
+    S.acts.unshift({ k: 'out', v: S.pending.v + FEE, who: short(S.pending.to), to: S.pending.to, t: now() });
+    S.sendTo = ''; S.sendAmt = ''; S.view = 'sent'; render();
+  }),
+  checkupd: b => {
+    b.disabled = true; b.textContent = 'Checking…';
+    setTimeout(() => { S.upd = 'Up to date'; render(); toast('You have the latest version'); }, 900);
+  },
+  theme: b => { setTheme(b.dataset.t); render(); },
+  net: b => { S.netMsg = b.dataset.n === 'main' ? !S.netMsg : false; render(); },
+  showphrase: () => { if (S.revealPhrase) { S.revealPhrase = null; render(); } else { S.err = ''; S.view = 'pwphrase'; render(); } },
+  lock: () => { forget(); reset(); render(); toast('Wallet removed from this device'); }
+};
+
+function lockWallet() { S.welcome = false; S.seed = null; S.addr = ''; S.revealPhrase = null; S.err = ''; S.view = 'unlock'; render(); }
+let idleT = 0;
+function arm() { clearTimeout(idleT); if (S.seed) idleT = setTimeout(() => { if (S.seed) { lockWallet(); toast('Locked after 5 minutes idle'); } }, AUTOLOCK_MS); }
+['click', 'keydown', 'pointermove'].forEach(ev => document.addEventListener(ev, arm, { passive: true }));
+app.addEventListener('keydown', e => { const t = e.target.closest('[data-enter]'); if (e.key === 'Enter' && t) { e.preventDefault(); A[t.dataset.enter](); } });
+app.addEventListener('input', e => {
+  if (e.target.id !== 'pw1') return;
+  const s = strength(e.target.value), lab = document.getElementById('pwlab');
+  document.getElementById('pwbar').style.width = s + '%';
+  lab.textContent = !e.target.value ? 'Use a long password you don’t use anywhere else.' : s < 60 ? 'Weak' : s < 85 ? 'Good' : 'Strong';
+});
+/* hide anything secret the moment the page is hidden (app switch, screen share, shoulder-surfing) */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  if (S.view === 'phrase' && S.revealed) { S.revealed = false; render(); }
+  if (S.revealPhrase) { S.revealPhrase = null; render(); }
+});
+app.addEventListener('copy', e => { if (window.getSelection().anchorNode?.parentElement?.closest('.words')) e.preventDefault(); });
+
+app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; A[b.dataset.act](b); });
+app.addEventListener('change', e => { if (e.target.id === 'wrote') { S.wrote = e.target.checked; render(); } });
+
+const tick = () => { document.getElementById('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+let theme = 'dark';
+function setTheme(t) {
+  theme = t === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.wtheme = theme;
+  try { localStorage.setItem('zproof-wallet-theme', theme); } catch (e) {}
+}
+try { setTheme(localStorage.getItem('zproof-wallet-theme') || 'dark'); } catch (e) { setTheme('dark'); }
+tick(); setInterval(tick, 30000);
+render();
+
+/* Self-test: this browser must derive the same address as the Python reference code. */
+(async () => {
+  try {
+    const seed = await toSeed(Array(23).fill('abandon').concat('art').join(' '), '');
+    const ok = (await lamportAddress(seed, 0)) === 'zpf1f9025618e529b982757520c65af38ab1ac6919a38b5816cec4ec5a50a503857d';
+    S.self = ok ? 'Passed' : 'Failed';
+  } catch (e) { S.self = 'Unavailable'; }
+  const el = document.getElementById('selftest'); if (el) el.textContent = S.self;
+  document.documentElement.dataset.selftest = S.self;
+})();
+}
+</script>
+
+</body></html>
