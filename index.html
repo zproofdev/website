@@ -191,6 +191,10 @@ h2{font-size:clamp(30px,8.4vw,40px)}
 @media(max-width:860px){section[id]{scroll-margin-top:70px}}
 @keyframes pulse{0%{stroke-dashoffset:60}100%{stroke-dashoffset:0}}
 .pulse{animation:pulse 2.4s linear infinite}
+.split{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:3px;margin:10px 0 12px}
+.split i{display:block;background:var(--sky)}.split i:nth-child(2){background:var(--pink)}.split i:nth-child(3){background:color-mix(in srgb,var(--pink) 55%,var(--ink))}
+.splitkey{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px;font-size:15px;color:var(--soft)}.splitkey b{color:var(--ink);display:inline-block;min-width:46px}
+.nobody{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}.nobody li{border-left:2px solid var(--sky);padding:2px 0 2px 14px;color:var(--soft);font-size:15px}.nobody b{color:var(--ink);display:block}
 </style>
 </head>
 <body>
@@ -312,17 +316,31 @@ h2{font-size:clamp(30px,8.4vw,40px)}
   <div class="wrap two">
     <div>
       <h2>21 million coins. Never more.</h2>
-      <p>Z Proof has a fixed maximum supply of 21 million ZPF. Miners earn 50 ZPF per block, and that reward halves every 210,000 blocks, about every four years, until it reaches zero.</p>
-      <p>The limit is a rule of the network itself: any block that pays out more than the allowed reward is rejected by every node.</p>
+      <p>Z Proof has a fixed maximum supply of 21 million ZPF. A new block arrives every 25 seconds, and its reward halves about every four years until it reaches zero. The limit is a rule of the network itself: any block that pays out more than the allowed reward is rejected by every node.</p>
+      <p style="color:var(--ink);margin-top:22px">Where the coins go</p>
+      <div class="split" aria-label="Supply split: 80% miners, 10% dev fund, 10% investors and partners"><i style="width:80%"></i><i style="width:10%"></i><i style="width:10%"></i></div>
+      <ul class="splitkey">
+        <li><b>80%</b> Miners · 16.8M ZPF</li>
+        <li><b>10%</b> Dev fund · 2.1M ZPF</li>
+        <li><b>10%</b> Investors and partners · 2.1M ZPF</li>
+      </ul>
+      <p style="font-size:15px">No premine. Both funds are paid by the network rules, 20% of each block reward each, during the first four years only. After that, miners receive 100%. The funds are ordinary addresses: they can't create coins, freeze anyone or change the rules.</p>
     </div>
-    <div class="meter" aria-label="Coins released in each four-year era">
-      <p style="color:var(--ink);margin:0">Coins released in each era</p>
-      <div class="mrow"><span>Years 1–4</span><div class="bar"><i style="width:100%"></i><span>10.5M · 50 per block</span></div></div>
-      <div class="mrow"><span>Years 5–8</span><div class="bar"><i style="width:50%"></i><span>5.25M · 25</span></div></div>
-      <div class="mrow"><span>Years 9–12</span><div class="bar"><i style="width:25%"></i><span>2.63M</span></div></div>
-      <div class="mrow"><span>Years 13–16</span><div class="bar"><i style="width:12.5%"></i><span>1.31M</span></div></div>
-      <div class="mrow"><span>After that</span><div class="bar"><i style="width:12.5%"></i><span>1.31M</span></div></div>
-      <p style="font-size:14px;margin:0">Total: 20,999,999.98 ZPF</p>
+    <div>
+      <div class="meter" aria-label="Coins released in each four-year era">
+        <p style="color:var(--ink);margin:0">Coins released in each era</p>
+        <div class="mrow"><span>Years 1–4</span><div class="bar"><i style="width:100%"></i><span>10.5M</span></div></div>
+        <div class="mrow"><span>Years 5–8</span><div class="bar"><i style="width:50%"></i><span>5.25M</span></div></div>
+        <div class="mrow"><span>Years 9–12</span><div class="bar"><i style="width:25%"></i><span>2.63M</span></div></div>
+        <div class="mrow"><span>Years 13–16</span><div class="bar"><i style="width:12.5%"></i><span>1.31M</span></div></div>
+        <div class="mrow"><span>After that</span><div class="bar"><i style="width:12.5%"></i><span>1.31M</span></div></div>
+        <p style="font-size:14px;margin:0">Total: about 21,000,000 ZPF</p>
+      </div>
+      <ul class="nobody">
+        <li><b>No one can freeze it.</b> There's no freeze or blacklist function, and private payments give nothing to target.</li>
+        <li><b>No one controls it.</b> No admin keys and no special addresses. Rules change only if node operators choose to upgrade.</li>
+        <li><b>No one can shut it down.</b> Anyone can run a node or mine. There's no central server to switch off.</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -418,7 +436,7 @@ h2{font-size:clamp(30px,8.4vw,40px)}
         <p>The first build runs, and it rejects every attack we've thrown at it so far.</p>
         <details><summary>Read the post</summary>
           <p>The prototype mines blocks, sends private notes between wallets and signs every payment with hash-based Lamport signatures. Fifteen automated tests check that double spends, theft, tampering, forged coins and over-paying miners are all rejected.</p>
-          <p>The supply is capped at 21 million ZPF, with the mining reward halving every 210,000 blocks.</p>
+          <p>The supply is capped at 21 million ZPF: 80% to miners, 10% to the dev fund and 10% to investors and partners, with the block reward halving about every four years.</p>
           <p>Next up: STARK proofs to hide sender, receiver and amount, then networking and an independent security audit.</p>
         </details>
       </article>
