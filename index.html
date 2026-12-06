@@ -150,6 +150,8 @@ footer .wrap{display:grid;gap:18px}
 .tl::before{left:10px;right:10px;top:9px;bottom:auto;width:auto;height:2px}
 .tl::after{left:10px;top:9px;height:2px;width:30%}
 .tl .node{left:0;top:-36px}}
+.spec{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.spec span{font:600 13px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em;color:var(--sky);border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:color-mix(in srgb,var(--panel) 60%,transparent)}
 @keyframes pulse{0%{stroke-dashoffset:60}100%{stroke-dashoffset:0}}
 .pulse{animation:pulse 2.4s linear infinite}
 </style>
@@ -166,10 +168,11 @@ footer .wrap{display:grid;gap:18px}
     <div class="hero-top">
       <div>
         <h1>Private money for the quantum era</h1>
-        <p class="lede">Z Proof is a fork of Zcash. We're developing new encryption technology to protect users' coins and privacy from being hacked by quantum computers.</p>
+        <p class="lede">Z Proof is a fork of Zcash that replaces its elliptic-curve cryptography with post-quantum primitives: hash-based signatures, transparent STARK proofs and lattice-based key encapsulation. Shielded payments, engineered to withstand Shor's algorithm.</p>
+        <p class="spec"><span>SLH-DSA</span><span>STARK</span><span>ML-KEM</span><span>21M ZPF</span></p>
       </div>
       <div>
-        <p>Today's private coins depend on elliptic-curve maths that a large enough quantum computer could break. Z Proof replaces it with hash-based and lattice-based cryptography from the new NIST post-quantum standards.</p>
+        <p>Every elliptic-curve key on today's blockchains can be recovered by a large enough quantum computer. Z Proof's security rests only on hash functions and lattices, the foundations of NIST's 2024 post-quantum standards (FIPS 203, 204 and 205).</p>
         <div class="btns"><a class="btn p" href="#join">Back the project</a><a class="btn s" href="#wallet">Try the wallet</a></div>
       </div>
     </div>
